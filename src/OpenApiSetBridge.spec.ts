@@ -37,7 +37,11 @@ describe('the document', () => {
         expect(ids('/log-entries')).toEqual(['get listLogEntries', 'post createLogEntry']);
 
         const list = paths['/events'].get;
-        expect(list.parameters).toEqual([{ $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Offset' }]);
+        // Events have a title (their field title), so they can be searched by it
+        expect(list.parameters).toEqual([
+            { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Offset' },
+            expect.objectContaining({ name: 'search', in: 'query', schema: { type: 'string' } }),
+        ]);
         expect(list.responses[200].content['application/json'].schema).toEqual({ $ref: '#/components/schemas/EventList' });
         expect(paths['/events'].post.requestBody.content['application/json'].schema).toEqual({ $ref: '#/components/schemas/EventInput' });
         expect(paths['/events'].post.responses[201].content['application/json'].schema).toEqual({ $ref: '#/components/schemas/Event' });

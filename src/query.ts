@@ -14,6 +14,7 @@ import { parameterSchema, typeSchema, type RefResolver } from "./schemas.js";
  *   status.active=true             a filter the client only switches on: a fixed value, another field, or a
  *                                  predicate without an argument
  *   adults=true, nearby=5          named filters of the model
+ *   search=smi                     the title of the model (its title fields) contains the text, ignoring case
  */
 
 const SWITCH: JsonSchema = { type: 'boolean' };
@@ -43,6 +44,8 @@ export function sortParameter(model: ModelData): Record<string, any> | undefined
 
 /** What the filter keeps, e.g. "age >= the value" or "isBlank(email, row) is true". */
 function condition(option: FilterOption): string {
+    if (option.search !== undefined)
+        return `${option.search.join(' or ')} contains the value, ignoring case (the search by title)`;
     if (option.predicate !== undefined) {
         const args = [...(option.scope === 'field' ? [option.field] : []), 'row', ...(option.input === 'value' ? ['value'] : [])];
         return `${option.predicate}(${args.join(', ')}) is true`;

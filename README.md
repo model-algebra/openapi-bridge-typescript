@@ -109,6 +109,7 @@ parameters. A field's unnamed definition takes the field's name; named ones are 
 | `lastName.prefix=Sm` | A predicate with an argument: `startsWith(lastName, row, "Sm")` |
 | `status.active=true` | A filter the client only switches on: a fixed value, another field, or a predicate without an argument |
 | `adults=true`, `nearby=5` | Named filters of the model; switches, or a predicate with an argument: `isWithinKm(row, 5)` |
+| `search=smi` | Records whose title (`title` of the model, or a field named `name`, `title`, `label`, …) contains the text, ignoring case; for models with a title |
 
 Values are validated with the schema of the field, or of the declared argument type. A filter can't be named like
 another one or like `limit`, `offset` or `sort`, and sort and filter definitions must name existing fields.

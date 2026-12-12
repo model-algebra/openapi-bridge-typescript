@@ -47,6 +47,7 @@ describe('query parameters of list operations', () => {
         expect(parameters.email.description).toBe('With true, only records where isBlank(email, row) is true');
         expect(parameters.adults.description).toBe('With true, only records where age >= 18');
         expect(parameters.nearby.description).toBe('Only records where isWithinKm(row, value) is true');
+        expect(parameters.search).toBeUndefined();
     });
 
     it('take true as the default definition', () => {
@@ -94,5 +95,17 @@ describe('query parameter errors', () => {
         ['arguments of unknown types', item([{ name: 'a', type: 'TEXT', filterable: { predicate: 'p', argument: { type: 'MONEY' } } }]), 'Unsupported type MONEY of argument of filter a'],
     ])('reject %s', (_, json, message) => {
         expect(fail(json)).toThrow(message);
+    });
+
+    it('offer the search by title of a model that has one', () => {
+        const parameters = Object.fromEntries(listParameters(item(
+            [{ name: 'id', type: 'INT64' }, { name: 'familyName', type: 'STRING' }, { name: 'firstName', type: 'STRING' }],
+            { title: ['familyName', 'firstName'] },
+        ), '/items').map((p: any) => [p.name, p]));
+        expect(parameters.search).toEqual({
+            name: 'search', in: 'query',
+            description: 'Only records where familyName or firstName contains the value, ignoring case (the search by title)',
+            schema: { type: 'string' },
+        });
     });
 });
